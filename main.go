@@ -2,6 +2,7 @@ package main
 
 import (
 	"mcp/config"
+	"mcp/svc"
 	"mcp/tool"
 
 	"github.com/zeromicro/go-zero/core/conf"
@@ -15,8 +16,15 @@ func main() {
 
 	logx.DisableStat()
 
-	server := mcp.NewMcpServer(c.Mcp)
-	tool.RegisterTool(server)
+	svc, err := svc.NewServiceContext(c)
+	if err != nil {
+		logx.Errorf("failed to create service context: %v", err)
+		return
+	}
+
+	server := mcp.NewMcpServer(c.McpConf)
+	tool.RegisterTool(server, svc)
+
 	defer server.Stop()
 	server.Start()
 }
